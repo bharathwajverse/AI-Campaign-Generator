@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Campaign Generator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #687386;
+      --line: #dbe1ec;
+      --primary: #2356d8;
+      --primary-dark: #1d46b4;
+      --danger-bg: #fff0f0;
+      --danger-text: #9d1c1c;
+      --success-bg: #eef8f2;
+      --success-text: #20613a;
+      --shadow: 0 18px 50px rgba(28, 38, 60, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(35, 86, 216, 0.12), transparent 34rem),
+        var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 32px 16px;
+    }
+
+    main {
+      width: min(760px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 32px;
+    }
+
+    .header {
+      margin-bottom: 26px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      font-weight: 700;
+      color: #28354c;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 13px 14px;
+      font: inherit;
+      color: var(--text);
+      background: #fbfcff;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(35, 86, 216, 0.15);
+    }
+
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 6px;
+      padding: 14px 18px;
+      font: inherit;
+      font-weight: 700;
+      color: #fff;
+      background: var(--primary);
+      cursor: pointer;
+      transition: background 160ms ease, transform 160ms ease;
+    }
+
+    button:hover {
+      background: var(--primary-dark);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.68;
+      transform: none;
+    }
+
+    .spinner-row {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin: 22px 0;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .spinner-row.visible {
+      display: flex;
+    }
+
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 3px solid #d8dfed;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 850ms linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .message {
+      display: none;
+      margin-top: 18px;
+      padding: 13px 14px;
+      border-radius: 6px;
+      line-height: 1.45;
+    }
+
+    .message.error {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid #ffd0d0;
+    }
+
+    .message.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #cae9d5;
+    }
+
+    .output {
+      display: none;
+      margin-top: 26px;
+      border-top: 1px solid var(--line);
+      padding-top: 24px;
+    }
+
+    .output.visible {
+      display: block;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    #campaignText {
+      margin: 0 0 18px;
+      color: #26334a;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 560px) {
+      main {
+        padding: 24px 18px;
+      }
+
+      h1 {
+        font-size: 27px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="header" aria-labelledby="pageTitle">
+      <h1 id="pageTitle">AI Campaign Generator</h1>
+      <p class="subtitle">Create a concise campaign and listen to it in an Indian English voice.</p>
+    </section>
+
+    <form onsubmit="event.preventDefault(); generateCampaign();">
+      <div class="form-grid">
+        <label for="businessName">
+          Business name
+          <input id="businessName" name="businessName" type="text" placeholder="Example: Bright Bean Cafe" autocomplete="organization" required>
+        </label>
+
+        <label for="targetAudience">
+          Target audience
+          <input id="targetAudience" name="targetAudience" type="text" placeholder="Example: young professionals in Bengaluru" required>
+        </label>
+      </div>
+
+      <button id="generateButton" type="submit">Generate Campaign</button>
+    </form>
+
+    <div id="loading" class="spinner-row" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Generating campaign and voice...</span>
+    </div>
+
+    <div id="message" class="message" role="alert"></div>
+
+    <section id="output" class="output" aria-live="polite">
+      <h2>Campaign</h2>
+      <p id="campaignText"></p>
+      <audio id="campaignAudio" controls preload="none"></audio>
+    </section>
+  </main>
+
+  <script>
+    const elements = {
+      businessName: document.getElementById("businessName"),
+      targetAudience: document.getElementById("targetAudience"),
+      generateButton: document.getElementById("generateButton"),
+      loading: document.getElementById("loading"),
+      message: document.getElementById("message"),
+      output: document.getElementById("output"),
+      campaignText: document.getElementById("campaignText"),
+      campaignAudio: document.getElementById("campaignAudio")
+    };
+
+    async function generateCampaign() {
+      const businessName = elements.businessName.value.trim();
+      const targetAudience = elements.targetAudience.value.trim();
+
+      if (!businessName || !targetAudience) {
+        showMessage("Please enter both the business name and target audience.", "error");
+        return;
+      }
+
+      setLoading(true);
+      clearResults();
+
+      try {
+        const campaignResult = await createCampaign(businessName, targetAudience);
+        elements.campaignText.textContent = campaignResult.text;
+        elements.output.classList.add("visible");
+
+        const audioSegments = await createSpeech(campaignResult.text);
+        setAudioSegments(audioSegments);
+        elements.campaignAudio.load();
+
+        const successMessage = campaignResult.warning
+          ? `${campaignResult.warning} Audio is ready.`
+          : "Campaign generated and audio is ready.";
+
+        try {
+          await elements.campaignAudio.play();
+          showMessage(successMessage, "success");
+        } catch {
+          showMessage(`${successMessage} Press play if your browser blocked automatic audio playback.`, "success");
+        }
+      } catch (error) {
+        showMessage(getFriendlyError(error), "error");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function createCampaign(businessName, targetAudience) {
+      const data = await postJson(
+        apiUrl("/api/campaign"),
+        {
+          businessName,
+          targetAudience
+        }
+      );
+
+      const text = typeof data.campaign === "string" ? data.campaign.trim() : "";
+
+      if (!text) {
+        throw new Error("The campaign generator returned an empty response. Please try again.");
+      }
+
+      return {
+        text,
+        warning: typeof data.warning === "string" ? data.warning : ""
+      };
+    }
+
+    async function createSpeech(text) {
+      const data = await postJson(
+        apiUrl("/api/speech"),
+        {
+          text
+        }
+      );
+
+      const audioSegments = Array.isArray(data.audios)
+        ? data.audios.filter((audio) => typeof audio === "string" && audio)
+        : [];
+
+      if (!audioSegments.length && typeof data.audioBase64 === "string" && data.audioBase64) {
+        audioSegments.push(data.audioBase64);
+      }
+
+      if (!audioSegments.length) {
+        throw new Error("Sarvam AI did not return audio. Please try again.");
+      }
+
+      return audioSegments;
+    }
+
+    async function postJson(url, body) {
+      let response;
+
+      try {
+        response = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+      } catch (error) {
+        throw error;
+      }
+
+      const rawText = await response.text();
+      let data = {};
+
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error("The server returned a response the page could not read.");
+        }
+      }
+
+      if (!response.ok) {
+        const detail = data.error || "The local server could not complete the request.";
+        throw new Error(detail);
+      }
+
+      return data;
+    }
+
+    function apiUrl(path) {
+      return `${path}?t=${Date.now()}`;
+    }
+
+    function setAudioSegments(audioSegments) {
+      let index = 0;
+
+      elements.campaignAudio.onended = () => {
+        index += 1;
+
+        if (index < audioSegments.length) {
+          elements.campaignAudio.src = audioSource(audioSegments[index]);
+          elements.campaignAudio.play().catch(() => {});
+        }
+      };
+
+      elements.campaignAudio.src = audioSource(audioSegments[index]);
+    }
+
+    function audioSource(audioBase64) {
+      return `data:audio/wav;base64,${audioBase64}`;
+    }
+
+    function setLoading(isLoading) {
+      elements.generateButton.disabled = isLoading;
+      elements.generateButton.textContent = isLoading ? "Generating..." : "Generate Campaign";
+      elements.loading.classList.toggle("visible", isLoading);
+    }
+
+    function clearResults() {
+      elements.message.className = "message";
+      elements.message.textContent = "";
+      elements.output.classList.remove("visible");
+      elements.campaignText.textContent = "";
+      elements.campaignAudio.onended = null;
+      elements.campaignAudio.pause();
+      elements.campaignAudio.removeAttribute("src");
+      elements.campaignAudio.load();
+    }
+
+    function showMessage(text, type) {
+      elements.message.textContent = text;
+      elements.message.className = `message ${type}`;
+    }
+
+    function getFriendlyError(error) {
+      if (error instanceof TypeError && error.message.toLowerCase().includes("fetch")) {
+        return "The page could not reach the local server. Stop the old server, run npm start again, then open http://localhost:3000.";
+      }
+
+      return error.message || "Something went wrong while generating the campaign. Please try again.";
+    }
+  </script>
+</body>
+</html>
